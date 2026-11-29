@@ -37,8 +37,20 @@ else
   echo "✅ Run files copied to extra-packages:"
   # 解压并拷贝apk到packages目录
   sh shell/apk-prepare-packages.sh
+  sh shell/download-packages-apk.sh
   ls -lah /home/build/immortalwrt/packages/
 fi
+
+# 自定义三方源
+echo "https://easytier-app.avkiller.top/x86_64/packages.adb" >> repositories.conf
+echo "https://homeproxy.avkiller.top/packages.adb" >> repositories.conf
+echo "https://aurora.avkiller.top/apk/packages.adb" >> repositories.conf
+
+echo "DEBUG rockchip: 输出工作目录文件列表信息"
+echo "DEBUG rockchip: immortalwrt WORK目录下文件列表"
+ls -al /home/build/immortalwrt/
+echo "DEBUG rockchip: immortalwrt WORK目录子文件夹"
+find /home/build/immortalwrt/ -type d
 
 # 输出调试信息
 echo "$(date '+%Y-%m-%d %H:%M:%S') - 开始构建固件..."
@@ -55,6 +67,18 @@ PACKAGES="$PACKAGES luci-theme-argon"
 PACKAGES="$PACKAGES luci-app-argon-config"
 PACKAGES="$PACKAGES luci-i18n-argon-config-zh-cn"
 PACKAGES="$PACKAGES luci-i18n-ttyd-zh-cn"
+PACKAGES="$PACKAGES kmod-tcp-bbr"
+PACKAGES="$PACKAGES ip-full"
+PACKAGES="$PACKAGES kmod-tun"
+PACKAGES="$PACKAGES tcpdump"
+PACKAGES="$PACKAGES iperf3"
+PACKAGES="$PACKAGES ss"
+PACKAGES="$PACKAGES conntrack"
+PACKAGES="$PACKAGES bind-tools"
+PACKAGES="$PACKAGES luci-app-easytier"
+PACKAGES="$PACKAGES homeproxy-avkiller"
+PACKAGES="$PACKAGES dufs"
+PACKAGES="$PACKAGES luci-app-dufs"
 # 判断是否需要编译 Docker 插件
 if [ "$INCLUDE_DOCKER" = "yes" ]; then
     PACKAGES="$PACKAGES luci-i18n-dockerman-zh-cn"

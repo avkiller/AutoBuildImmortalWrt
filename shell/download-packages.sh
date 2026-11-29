@@ -17,11 +17,14 @@ mkdir -p "$TARGET_DIR"
 # 格式: "URL 目标文件名"
 # 注意：如果目标文件名留空，将使用 URL 中的原始文件名
 packages_to_download="
-https://homeproxy.avkiller.top/homeproxy-avkiller_all.ipk
-https://easytier-app.avkiller.top/easytier_main_aarch64_generic.ipk
+https://homeproxy.avkiller.top/homeproxy-avkiller_noarch.ipk
+https://easytier-app.avkiller.top/luci-app-easytier-all.ipk
 https://easytier-app.avkiller.top/easytier_noweb_aarch64_generic.ipk
-https://easytier-app.avkiller.top/luci-app-easytier_all.ipk
+https://easytier-app.avkiller.top/luci-app-easytier-all.ipk
 https://easytier-app.avkiller.top/luci-i18n-easytier-zh-cn.ipk
+https://aurora.avkiller.top/luci-app-aurora-config_all.ipk
+https://aurora.avkiller.top/luci-i18n-aurora-config_zh.ipk
+https://aurora.avkiller.top/luci-theme-aurora_all.ipk
 "
 # --- 下载函数 ---
 download_package() {
