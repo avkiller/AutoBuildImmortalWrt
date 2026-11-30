@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # =====================================================
-# 脚本：通过 wget 下载预定义列表中的 .ipk 文件
+# 脚本：通过 wget 下载预定义列表中的 .apk 文件
 # 用法：sh shell/download-packages-x86.sh
 # =====================================================
 
@@ -17,14 +17,14 @@ mkdir -p "$TARGET_DIR"
 # 格式: "URL 目标文件名"
 # 注意：如果目标文件名留空，将使用 URL 中的原始文件名
 packages_to_download="
-https://homeproxy.avkiller.top/homeproxy-avkiller_noarch.apk
-https://easytier-app.avkiller.top/luci-i18n-easytier-all.apk
+https://homeproxy.avkiller.top/homeproxy-avkiller_noarch.apk luci-homeproxy-avkiller.apk
+https://easytier-app.avkiller.top/luci-i18n-easytier-all.apk luci-i18n-easytier.apk
 https://easytier-app.avkiller.top/easytier-x86_64.apk
-https://easytier-app.avkiller.top/asytier-noweb-x86_64.apk
-https://easytier-app.avkiller.top/luci-app-easytier-all.ipk
-https://aurora.avkiller.top/luci-theme-aurora_all.apk
-https://aurora.avkiller.top/luci-app-aurora-config_all.apk
-https://aurora.avkiller.top/luci-i18n-aurora-config_zh.apk
+https://easytier-app.avkiller.top/easytier-noweb-x86_64.apk
+https://easytier-app.avkiller.top/luci-easytier-all.apk luci-app-easytier.apk
+https://aurora.avkiller.top/luci-theme-aurora_all.apk luci-theme-aurora.apk
+https://aurora.avkiller.top/luci-app-aurora-config_all.apk luci-app-aurora-config.apk
+https://aurora.avkiller.top/luci-i18n-aurora-config_zh.apk luci-i18n-aurora-config_zh.apk
 "
 # --- 下载函数 ---
 download_package() {
