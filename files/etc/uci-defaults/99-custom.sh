@@ -60,16 +60,39 @@ esac
 
 # 3. 配置网络
 if [ "$count" -eq 1 ]; then
-    # 单网口设备，DHCP模式
-    uci set network.lan.proto='dhcp'
-    uci delete network.lan.ipaddr
-    uci delete network.lan.netmask
-    uci delete network.lan.gateway
-    uci delete network.lan.dns
+    # 单网口设备：移除 WAN/WAN6，使用 IP_VALUE_FILE 定义的 IP 设置静态地址
+    uci -q delete network.wan
+    uci -q delete network.wan6
+    section=$(uci show network | awk -F '[.=]' '/\.@?device\[\d+\]\.name=.br-lan.$/ {print $2; exit}')
+    if [ -n "$section" ]; then
+        uci -q delete "network.$section.ports"
+        uci add_list "network.$section.ports"="$ifnames"
+    fi
+    uci set network.lan.proto='static'
+    uci set network.lan.netmask='255.255.255.0'
+    IP_VALUE_FILE="/etc/custom_router_ip.txt"
+    DEFAULT_IP="192.168.100.102"
+    if [ -f "$IP_VALUE_FILE" ]; then
+        CUSTOM_IP=$(head -n 1 "$IP_VALUE_FILE" | tr -d ' \t\n\r')
+        if echo "$CUSTOM_IP" | grep -qE '^([0-9]{1,3}\.){3}[0-9]{1,3}$'; then
+            uci set network.lan.ipaddr="$CUSTOM_IP"
+            echo "custom router ip is $CUSTOM_IP" >> "$LOGFILE"
+        else
+            echo "WARNING: Invalid IP format '$CUSTOM_IP', using default $DEFAULT_IP" >> "$LOGFILE"
+            uci set network.lan.ipaddr="$DEFAULT_IP"
+        fi
+    else
+        uci set network.lan.ipaddr="$DEFAULT_IP"
+        echo "default router ip is $DEFAULT_IP" >> "$LOGFILE"
+    fi
+    CUR_LAN_IP=$(uci get network.lan.ipaddr 2>/dev/null || echo "$DEFAULT_IP")
+    GW_IP=$(echo "$CUR_LAN_IP" | awk -F '.' '{printf "%d.%d.%d.1", $1, $2, $3}')
+    uci set network.lan.gateway="$GW_IP"
+    uci -q delete network.lan.dns
+    uci add_list network.lan.dns="$GW_IP"
     uci commit network
-elif [ "$count" -gt 1 ]; then
-    # 多网口设备配置
-    # 配置WAN
+elif [ "$count" -eq 2 ]; then
+    # 双网口设备：LAN口设置静态IP，WAN口设置为DHCP
     uci set network.wan=interface
     uci set network.wan.device="$wan_ifname"
     uci set network.wan.proto='dhcp'
@@ -93,21 +116,6 @@ elif [ "$count" -gt 1 ]; then
         echo "Updated br-lan ports: $lan_ifnames" >>$LOGFILE
     fi
 
-    # # LAN口设置静态IP
-    # uci set network.lan.proto='static'
-    # # 多网口设备 支持修改为别的管理后台地址 在Github Action 的UI上自行输入即可 
-    # uci set network.lan.netmask='255.255.255.0'
-    # # 设置路由器管理后台地址
-    # IP_VALUE_FILE="/etc/custom_router_ip.txt"
-    # if [ -f "$IP_VALUE_FILE" ]; then
-    #     CUSTOM_IP=$(cat "$IP_VALUE_FILE")
-    #     # 用户在UI上设置的路由器后台管理地址
-    #     uci set network.lan.ipaddr=$CUSTOM_IP
-    #     echo "custom router ip is $CUSTOM_IP" >> $LOGFILE
-    # else
-    #     uci set network.lan.ipaddr='192.168.100.1'
-    #     echo "default router ip is 192.168.100.1" >> $LOGFILE
-    # fi
 
     # LAN口设置静态IP
     uci set network.lan.proto='static'
@@ -134,7 +142,7 @@ elif [ "$count" -gt 1 ]; then
         uci set network.lan.ipaddr="$DEFAULT_IP"
         echo "default router ip is $DEFAULT_IP" >> "$LOGFILE"
     fi
-
+    uci commit network
     # PPPoE设置
     echo "enable_pppoe value: $enable_pppoe" >>$LOGFILE
     if [ "$enable_pppoe" = "yes" ]; then
