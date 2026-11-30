@@ -1,0 +1,6 @@
+# add your custom package feeds here
+#
+# http://www.example.com/path/to/files/packages.adb
+https://easytier-app.avkiller.top/x86_64/packages.adb
+https://homeproxy.avkiller.top/packages.adb
+https://aurora.avkiller.top/apk/packages.adb
