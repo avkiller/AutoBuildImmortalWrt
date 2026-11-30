@@ -85,7 +85,7 @@ done
 
 echo ""
 echo "📊 下载完成。$TARGET_DIR 目录内容："
-ls -lh "$TARGET_DIR"/*.ipk 2>/dev/null || echo "  (没有 .ipk 文件)"
+ls -lh "$TARGET_DIR"/*.apk 2>/dev/null || echo "  (没有 .apk 文件)"
 
 # --- 可选：验证下载的文件 ---
 # 检查是否所有文件都已成功下载
