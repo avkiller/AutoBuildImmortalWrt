@@ -25,13 +25,14 @@ https://easytier-app.avkiller.top/luci-i18n-easytier-zh-cn.ipk
 https://aurora.avkiller.top/luci-app-aurora-config_all.ipk
 https://aurora.avkiller.top/luci-i18n-aurora-config_zh.ipk
 https://aurora.avkiller.top/luci-theme-aurora_all.ipk
+https://github.com/SagerNet/sing-box/releases/download/v1.14.7/sing-box_1.14.7_openwrt_aarch64_generic.ipk
 "
 # --- 下载函数 ---
 download_package() {
     echo "download-packages.sh 执行开始"
     local url="$1"
     local filename="$2"
-
+    [ -z "$url" ] && { echo "⚠️  空 URL，来自: $url 跳过"; return 0; }
     # 如果没有指定文件名，从 URL 中提取
     if [ -z "$filename" ]; then
         filename=$(basename "$url")
@@ -39,26 +40,16 @@ download_package() {
 
     local target_path="$TARGET_DIR/$filename"
 
-    # # 如果文件已存在，跳过下载
-    # if [ -f "$target_path" ]; then
-    #     echo "⏭️  文件已存在，跳过: $filename"
-    #     return 0
-    # fi
+    # 如果文件已存在，跳过下载
+    if [ -f "$target_path" ]; then
+        echo "⏭️  文件已存在，跳过: $filename"
+        return 0
+    fi
 
-    # echo "⬇️  正在下载: $filename"
-    # echo "   来自: $url"
+    echo "⬇️  正在下载: $filename"
+    echo "   来自: $url"
 
-    # # 执行下载，使用 wget 的常用安全选项
-    # if wget -q --show-progress --timeout=30 --tries=3 "$url" -O "$target_path"; then
-    #     echo "✅ 下载成功: $filename"
-    #     return 0
-    # else
-    #     echo "❌ 下载失败: $filename"
-    #     # 删除可能不完整的文件
-    #     rm -f "$target_path"
-    #     return 1
-    # fi
-    if wget -q -N --show-progress --timeout=30 --tries=3 "$url" -P "$TARGET_DIR"; then
+    if wget -q --show-progress --timeout=30 --tries=3 "$url" -O "$target_path"; then
         echo "✅ 已确保文件最新: $filename"
         return 0
     else
@@ -74,13 +65,12 @@ echo "📦 开始下载预定义软件包..."
 echo "📁 目标目录: $TARGET_DIR"
 
 # 逐行读取并处理包列表
-echo "$packages_to_download" | while read -r line; do
-    # 跳过空行
-    [ -z "$line" ] && continue
-
-    # 提取 URL 和文件名（如果行中包含了用空格分隔的文件名）
-    # 这里简化处理：整行作为 URL，文件名由 basename 自动提取
-    download_package "$line"
+echo "$packages_to_download" | while read -r url filename; do
+    url=$(printf '%s' "$url" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/\r$//')
+    filename=$(printf '%s' "$filename" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/\r$//')
+    [ -z "$url" ] && continue
+    case "$url" in '#'*) continue ;; esac
+    download_package "$url" "$filename" 
 done
 
 echo ""
