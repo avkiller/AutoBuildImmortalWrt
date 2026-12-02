@@ -49,7 +49,7 @@ download_package() {
     echo "⬇️  正在下载: $filename"
     echo "   来自: $url"
 
-    if wget -q -N --show-progress --timeout=30 --tries=3 "$url" -O "$target_path"; then
+    if wget -q --show-progress --timeout=30 --tries=3 "$url" -O "$target_path"; then
         echo "✅ 已确保文件最新: $filename"
         return 0
     else
