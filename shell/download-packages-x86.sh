@@ -17,14 +17,14 @@ mkdir -p "$TARGET_DIR"
 # 格式: "URL 目标文件名"
 # 注意：如果目标文件名留空，将使用 URL 中的原始文件名
 packages_to_download="
-https://homeproxy.avkiller.top/homeproxy-avkiller_noarch.apk homeproxy-avkiller-20261128084813~fbbf499.apk
-https://easytier-app.avkiller.top/luci-i18n-easytier-all.apk luci-i18n-easytier-zh-cn-2.7.0.apk
-https://easytier-app.avkiller.top/easytier-x86_64.apk easytier-2.7.0.apk
-https://easytier-app.avkiller.top/easytier-noweb-x86_64.apk easytier-noweb-2.7.0.apk
-https://easytier-app.avkiller.top/luci-easytier-all.apk luci-app-easytier-2.7.0-r1.apk
-https://aurora.avkiller.top/luci-theme-aurora_all.apk luci-theme-aurora-1.4.3-r20261104.apk
-https://aurora.avkiller.top/luci-app-aurora-config_all.apk luci-app-aurora-config-1.2.5-r20260920.apk
-https://aurora.avkiller.top/luci-i18n-aurora-config_zh.apk luci-i18n-aurora-config-zh-cn-26.262.58276~362887a.apk
+https://homeproxy.avkiller.top/homeproxy-avkiller-20261128084813~fbbf499.apk
+https://easytier-app.avkiller.top/x86_64/easytier-noweb-2.7.0.apk
+https://easytier-app.avkiller.top/x86_64/easytier-2.7.0.apk
+https://easytier-app.avkiller.top/x86_64/luci-app-easytier-2.7.0-r1.apk
+https://easytier-app.avkiller.top/x86_64/luci-i18n-easytier-zh-cn-2.7.0.apk
+https://aurora.avkiller.top/apk/luci-app-aurora-config-1.2.5-r20260920.apk
+https://aurora.avkiller.top/apk/luci-i18n-aurora-config-zh-cn-26.262.58276~362887a.apk
+https://aurora.avkiller.top/apk/luci-theme-aurora-1.4.3-r20261104.apk
 "
 # --- 下载函数 ---
 download_package() {
