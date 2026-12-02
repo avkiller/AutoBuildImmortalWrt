@@ -32,7 +32,7 @@ download_package() {
     echo "download-packages-x86.sh 执行开始"
     local url="$1"
     local filename="$2"
-
+    [ -z "$url" ] && { echo "⚠️  空 URL，来自: $url 跳过"; return 0; }
     # 如果没有指定文件名，从 URL 中提取
     if [ -z "$filename" ]; then
         filename=$(basename "$url")
@@ -65,13 +65,12 @@ echo "📦 开始下载预定义软件包..."
 echo "📁 目标目录: $TARGET_DIR"
 
 # 逐行读取并处理包列表
-echo "$packages_to_download" | while read -r line; do
-    # 跳过空行
-    [ -z "$line" ] && continue
-
-    # 提取 URL 和文件名（如果行中包含了用空格分隔的文件名）
-    # 这里简化处理：整行作为 URL，文件名由 basename 自动提取
-    download_package "$line"
+echo "$packages_to_download" | while read -r url filename; do
+    url=$(printf '%s' "$url" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/\r$//')
+    filename=$(printf '%s' "$filename" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/\r$//')
+    [ -z "$url" ] && continue
+    case "$url" in '#'*) continue ;; esac
+    download_package "$url" "$filename" 
 done
 
 echo ""
